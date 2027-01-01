@@ -61,6 +61,9 @@ function initApp() {
 
   // 12. Guarantee aria-hidden="true" on all icon elements for reading tool accessibility
   ensureIconAccessibility();
+
+  // 13. Legal Table of Contents sidebar scrollspy
+  initLegalScrollspy();
 }
 
 function ensureIconAccessibility() {
@@ -1427,5 +1430,51 @@ function initPricingMobileSlider() {
   window.addEventListener('orientationchange', () => {
     setTimeout(initLayout, 100);
   });
+}
+
+/* ==========================================================================
+   13. LEGAL TABLE OF CONTENTS SIDEBAR SCROLLSPY
+   Highlights active section in the sticky right sidebar as the user scrolls.
+   ========================================================================== */
+function initLegalScrollspy() {
+  const sidebarLinks = document.querySelectorAll('.legal-sidebar-link');
+  if (!sidebarLinks.length) return;
+
+  const sections = Array.from(sidebarLinks)
+    .map(link => {
+      const id = link.getAttribute('href');
+      return id && id.startsWith('#') ? document.querySelector(id) : null;
+    })
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  // Set the first item active initially if at top
+  if (sidebarLinks.length > 0 && window.scrollY < 200) {
+    sidebarLinks[0].classList.add('active');
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = '#' + entry.target.id;
+          sidebarLinks.forEach((link) => {
+            if (link.getAttribute('href') === id) {
+              link.classList.add('active');
+            } else {
+              link.classList.remove('active');
+            }
+          });
+        }
+      });
+    },
+    {
+      rootMargin: '-80px 0px -70% 0px',
+      threshold: 0
+    }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
 }
 
